@@ -1,0 +1,309 @@
+{% extends "base.html" %}
+
+{% block title %}Home - Sydney Real Estate{% endblock %}
+
+{% block content %}
+<section class="hero">
+    <div class="hero-content">
+        <h1>Find Your Dream Home in <span style="background: linear-gradient(135deg, #fff, #93c5fd); -webkit-background-clip: text; background-clip: text; color: transparent;">Sydney</span></h1>
+        <p>Discover premium properties across Sydney's most desirable suburbs - from Bondi Beach to Parramatta</p>
+        
+        <form action="{{ url_for('properties_list') }}" method="get" class="search-bar">
+            <input type="text" name="location" placeholder="Enter Sydney suburb (e.g., Bondi, Parramatta)" class="search-input" value="{{ request.args.get('location', '') }}">
+            <select name="type" class="search-input">
+                <option value="">All Property Types</option>
+                <option value="House">🏠 Houses</option>
+                <option value="Apartment">🏢 Apartments</option>
+                <option value="Villa">🏖️ Villas</option>
+                <option value="Cabin">🏔️ Cabins</option>
+                <option value="Townhouse">🏘️ Townhouses</option>
+            </select>
+            <button type="submit" class="search-btn">
+                <span>🔍 Search Sydney Properties</span>
+            </button>
+        </form>
+    </div>
+</section>
+
+<div class="stats">
+    <div class="stat-card">
+        <div class="stat-number">{{ stats.properties }}+</div>
+        <div class="stat-label">Properties Across Sydney</div>
+    </div>
+    <div class="stat-card">
+        <div class="stat-number">{{ stats.happy_clients }}+</div>
+        <div class="stat-label">Happy Homeowners</div>
+    </div>
+    <div class="stat-card">
+        <div class="stat-number">{{ stats.cities }}</div>
+        <div class="stat-label">Sydney Suburbs</div>
+    </div>
+    <div class="stat-card">
+        <div class="stat-number">{{ stats.agents }}</div>
+        <div class="stat-label">Local Experts</div>
+    </div>
+</div>
+
+<section class="section">
+    <h2 class="section-title">Featured Sydney Properties</h2>
+    <div class="property-grid">
+        {% for property in properties %}
+        <div class="property-card">
+            <div class="property-image-container">
+                <img class="property-image" src="{{ property['image_url'] }}" alt="{{ property['title'] }}" loading="lazy">
+                <span class="property-badge" style="position: absolute; top: 1rem; right: 1rem; background: #2563eb; color: white; padding: 0.25rem 0.75rem; border-radius: 20px; font-size: 0.75rem;">For Sale</span>
+            </div>
+            <div class="property-content">
+                <h3 class="property-title">{{ property['title'] }}</h3>
+                <div class="property-price">${{ '{:,.0f}'.format(property['price']) }}</div>
+                <div class="property-location">📍 {{ property['location'] }}</div>
+                <div class="property-details">
+                    <span class="detail-item">🛏️ {{ property['bedrooms'] or '?' }} beds</span>
+                    <span class="detail-item">🚽 {{ property['bathrooms'] or '?' }} baths</span>
+                    <span class="detail-item">📐 {{ property['area_sqft'] or '?' }} m²</span>
+                </div>
+                <a href="{{ url_for('property_detail', id=property['id']) }}" class="btn">View Details →</a>
+            </div>
+        </div>
+        {% endfor %}
+    </div>
+</section>
+
+<section style="background: linear-gradient(135deg, #667eea 0%, #764ba2 100%); padding: 5rem 2rem; position: relative; overflow: hidden;">
+    <!-- Animated background elements -->
+    <div style="position: absolute; top: 0; left: 0; right: 0; bottom: 0; overflow: hidden;">
+        <div style="position: absolute; width: 300px; height: 300px; background: rgba(255,255,255,0.1); border-radius: 50%; top: -150px; right: -150px; animation: float 20s infinite;"></div>
+        <div style="position: absolute; width: 200px; height: 200px; background: rgba(255,255,255,0.08); border-radius: 50%; bottom: -100px; left: -100px; animation: float 15s infinite reverse;"></div>
+        <div style="position: absolute; width: 150px; height: 150px; background: rgba(255,255,255,0.05); border-radius: 50%; top: 50%; left: 20%; animation: float 25s infinite;"></div>
+    </div>
+    
+    <div style="max-width: 1400px; margin: 0 auto; position: relative; z-index: 1;">
+        <!-- Section Header -->
+        <div style="text-align: center; margin-bottom: 3rem;">
+            <h2 style="font-size: 2.5rem; color: white; margin-bottom: 1rem;">🏡 Ready to Find Your Dream Home in North Shore?</h2>
+            <p style="font-size: 1.2rem; color: rgba(255,255,255,0.9); max-width: 600px; margin: 0 auto;">Let Roshan Sah help you find the perfect property in Sydney's prestigious North Shore</p>
+        </div>
+        
+        <div style="display: grid; grid-template-columns: 1fr 1.2fr; gap: 3rem;">
+            <!-- Left Column - Contact Info & Agent Profile -->
+            <div style="background: rgba(255,255,255,0.95); backdrop-filter: blur(10px); border-radius: 32px; padding: 2rem; box-shadow: 0 25px 50px -12px rgba(0,0,0,0.25);">
+                
+                <!-- Agent Profile -->
+                <div style="text-align: center; margin-bottom: 2rem;">
+                    <div style="width: 120px; height: 120px; background: linear-gradient(135deg, #667eea, #764ba2); border-radius: 50%; display: flex; align-items: center; justify-content: center; margin: 0 auto 1rem; font-size: 4rem; box-shadow: 0 10px 25px -5px rgba(0,0,0,0.2); border: 4px solid white;">
+                        👨
+                    </div>
+                    <h3 style="font-size: 1.8rem; color: #1e293b; margin-bottom: 0.25rem;">Roshan Sah</h3>
+                    <p style="color: #667eea; font-weight: 600; margin-bottom: 0.5rem;">⭐ Senior Property Consultant</p>
+                    <p style="color: #64748b; font-size: 0.9rem;">North Shore Property Specialist</p>
+                </div>
+                
+                <!-- Quick Contact Options -->
+                <div style="display: grid; gap: 1rem; margin-bottom: 2rem;">
+                    <div style="display: flex; align-items: center; gap: 1rem; padding: 1rem; background: #f8fafc; border-radius: 16px; transition: all 0.3s ease; cursor: pointer;">
+                        <div style="width: 50px; height: 50px; background: linear-gradient(135deg, #10b981, #059669); border-radius: 12px; display: flex; align-items: center; justify-content: center; font-size: 1.5rem;">📞</div>
+                        <div>
+                            <div style="font-weight: 600; color: #1e293b;">Call Roshan Directly</div>
+                            <a href="tel:0451473514" style="font-size: 1.25rem; color: #10b981; text-decoration: none; font-weight: 600;">0451 473 514</a>
+                            <div style="font-size: 0.8rem; color: #64748b;">Available 9am-5pm, 7 days</div>
+                        </div>
+                    </div>
+                    
+                    <div style="display: flex; align-items: center; gap: 1rem; padding: 1rem; background: #f8fafc; border-radius: 16px; transition: all 0.3s ease;">
+                        <div style="width: 50px; height: 50px; background: linear-gradient(135deg, #3b82f6, #2563eb); border-radius: 12px; display: flex; align-items: center; justify-content: center; font-size: 1.5rem;">✉️</div>
+                        <div>
+                            <div style="font-weight: 600; color: #1e293b;">Email Roshan</div>
+                            <a href="mailto:roshansah624@gmail.com" style="color: #3b82f6; text-decoration: none;">roshansah624@gmail.com</a>
+                            <div style="font-size: 0.8rem; color: #64748b;">Response within 1 hour</div>
+                        </div>
+                    </div>
+                    
+                    <div style="display: flex; align-items: center; gap: 1rem; padding: 1rem; background: #f8fafc; border-radius: 16px; transition: all 0.3s ease;">
+                        <div style="width: 50px; height: 50px; background: linear-gradient(135deg, #ef4444, #dc2626); border-radius: 12px; display: flex; align-items: center; justify-content: center; font-size: 1.5rem;">📍</div>
+                        <div>
+                            <div style="font-weight: 600; color: #1e293b;">Visit Office</div>
+                            <div style="color: #475569;">86 Clarke Rd, Hornsby NSW</div>
+                            <div style="font-size: 0.8rem; color: #64748b;">North Shore, Sydney</div>
+                        </div>
+                    </div>
+                </div>
+                
+                <!-- Business Hours -->
+                <div style="background: linear-gradient(135deg, #f1f5f9, #e2e8f0); border-radius: 16px; padding: 1rem; text-align: center; margin-bottom: 1.5rem;">
+                    <div style="display: flex; justify-content: space-between; align-items: center; flex-wrap: wrap; gap: 0.5rem;">
+                        <span>🕒 Mon-Fri: 9am - 5pm</span>
+                        <span>📅 Saturday: 10am - 4pm</span>
+                        <span>🎯 Sunday: By appointment</span>
+                    </div>
+                </div>
+                
+                <!-- Specialties -->
+                <div style="margin-bottom: 1.5rem;">
+                    <p style="font-weight: 600; color: #1e293b; margin-bottom: 0.75rem;">🏆 North Shore Specialist</p>
+                    <div style="display: flex; flex-wrap: wrap; gap: 0.5rem;">
+                        <span style="background: #e0e7ff; color: #4338ca; padding: 0.25rem 0.75rem; border-radius: 20px; font-size: 0.75rem;">Hornsby</span>
+                        <span style="background: #e0e7ff; color: #4338ca; padding: 0.25rem 0.75rem; border-radius: 20px; font-size: 0.75rem;">Wahroonga</span>
+                        <span style="background: #e0e7ff; color: #4338ca; padding: 0.25rem 0.75rem; border-radius: 20px; font-size: 0.75rem;">Turramurra</span>
+                        <span style="background: #e0e7ff; color: #4338ca; padding: 0.25rem 0.75rem; border-radius: 20px; font-size: 0.75rem;">Chatswood</span>
+                        <span style="background: #e0e7ff; color: #4338ca; padding: 0.25rem 0.75rem; border-radius: 20px; font-size: 0.75rem;">Gordon</span>
+                        <span style="background: #e0e7ff; color: #4338ca; padding: 0.25rem 0.75rem; border-radius: 20px; font-size: 0.75rem;">Pymble</span>
+                    </div>
+                </div>
+                
+                <!-- Social Links -->
+                <div style="text-align: center;">
+                    <p style="margin-bottom: 1rem; color: #64748b;">Connect with Roshan</p>
+                    <div style="display: flex; gap: 1rem; justify-content: center;">
+                        <a href="https://instagram.com/roshan.sah3514" target="_blank" style="width: 45px; height: 45px; background: linear-gradient(135deg, #833ab4, #fd1d1d, #fcb045); border-radius: 50%; display: flex; align-items: center; justify-content: center; color: white; text-decoration: none; transition: transform 0.3s; font-size: 1.5rem;">📷</a>
+                        <a href="#" style="width: 45px; height: 45px; background: #0077b5; border-radius: 50%; display: flex; align-items: center; justify-content: center; color: white; text-decoration: none; transition: transform 0.3s; font-size: 1.5rem;">🔗</a>
+                        <a href="#" style="width: 45px; height: 45px; background: #25d366; border-radius: 50%; display: flex; align-items: center; justify-content: center; color: white; text-decoration: none; transition: transform 0.3s; font-size: 1.5rem;">💬</a>
+                    </div>
+                </div>
+            </div>
+            
+            <!-- Right Column - Contact Form -->
+            <div style="background: white; border-radius: 32px; padding: 2rem; box-shadow: 0 25px 50px -12px rgba(0,0,0,0.25);">
+                <div style="margin-bottom: 2rem;">
+                    <h3 style="font-size: 1.5rem; color: #1e293b; margin-bottom: 0.5rem;">📝 Send a Message to Roshan</h3>
+                    <p style="color: #64748b;">Get personalized assistance for your property journey in North Shore</p>
+                </div>
+                
+                <form id="contactForm" method="POST" action="{{ url_for('contact') }}">
+                    <div style="display: grid; grid-template-columns: 1fr 1fr; gap: 1rem; margin-bottom: 1rem;">
+                        <div>
+                            <label style="display: block; margin-bottom: 0.5rem; font-weight: 600; color: #1e293b;">Full Name *</label>
+                            <input type="text" id="name" name="name" required placeholder="Enter your full name" style="width: 100%; padding: 0.875rem; border: 2px solid #e2e8f0; border-radius: 12px; transition: all 0.3s;">
+                        </div>
+                        <div>
+                            <label style="display: block; margin-bottom: 0.5rem; font-weight: 600; color: #1e293b;">Email Address *</label>
+                            <input type="email" id="email" name="email" required placeholder="your@email.com" style="width: 100%; padding: 0.875rem; border: 2px solid #e2e8f0; border-radius: 12px; transition: all 0.3s;">
+                        </div>
+                    </div>
+                    
+                    <div style="display: grid; grid-template-columns: 1fr 1fr; gap: 1rem; margin-bottom: 1rem;">
+                        <div>
+                            <label style="display: block; margin-bottom: 0.5rem; font-weight: 600; color: #1e293b;">Phone Number</label>
+                            <input type="tel" name="phone" placeholder="0451 473 514" style="width: 100%; padding: 0.875rem; border: 2px solid #e2e8f0; border-radius: 12px;">
+                        </div>
+                        <div>
+                            <label style="display: block; margin-bottom: 0.5rem; font-weight: 600; color: #1e293b;">Preferred Area</label>
+                            <select name="suburb" style="width: 100%; padding: 0.875rem; border: 2px solid #e2e8f0; border-radius: 12px;">
+                                <option value="">Select North Shore suburb</option>
+                                <option>Hornsby</option>
+                                <option>Wahroonga</option>
+                                <option>Turramurra</option>
+                                <option>Chatswood</option>
+                                <option>Gordon</option>
+                                <option>Pymble</option>
+                                <option>St Ives</option>
+                                <option>Lindfield</option>
+                                <option>Roseville</option>
+                            </select>
+                        </div>
+                    </div>
+                    
+                    <div style="margin-bottom: 1rem;">
+                        <label style="display: block; margin-bottom: 0.5rem; font-weight: 600; color: #1e293b;">I'm looking for...</label>
+                        <select name="property_interest" style="width: 100%; padding: 0.875rem; border: 2px solid #e2e8f0; border-radius: 12px;">
+                            <option value="">Select property type</option>
+                            <option value="House">🏠 House - Family Home</option>
+                            <option value="Apartment">🏢 Apartment / Unit</option>
+                            <option value="Townhouse">🏘️ Townhouse</option>
+                            <option value="Investment">💰 Investment Property</option>
+                            <option value="Land">🏞️ Land / Development</option>
+                            <option value="Not Sure">🤔 Not sure yet - Need advice</option>
+                        </select>
+                    </div>
+                    
+                    <div style="margin-bottom: 1rem;">
+                        <label style="display: block; margin-bottom: 0.5rem; font-weight: 600; color: #1e293b;">Budget Range</label>
+                        <select name="budget" style="width: 100%; padding: 0.875rem; border: 2px solid #e2e8f0; border-radius: 12px;">
+                            <option value="">Select budget range</option>
+                            <option>Under $500,000</option>
+                            <option>$500,000 - $750,000</option>
+                            <option>$750,000 - $1,000,000</option>
+                            <option>$1,000,000 - $1,500,000</option>
+                            <option>$1,500,000 - $2,000,000</option>
+                            <option>$2,000,000+</option>
+                        </select>
+                    </div>
+                    
+                    <div style="margin-bottom: 1.5rem;">
+                        <label style="display: block; margin-bottom: 0.5rem; font-weight: 600; color: #1e293b;">Message *</label>
+                        <textarea id="message" name="message" rows="4" required placeholder="Tell Roshan about your dream home, requirements, and preferred North Shore location..." style="width: 100%; padding: 0.875rem; border: 2px solid #e2e8f0; border-radius: 12px;"></textarea>
+                    </div>
+                    
+                    <div style="display: flex; gap: 1rem; align-items: center; flex-wrap: wrap;">
+                        <button type="submit" class="btn" style="flex: 1; padding: 1rem; font-size: 1rem; background: linear-gradient(135deg, #667eea, #764ba2);">
+                            📤 Send Message to Roshan →
+                        </button>
+                        <div style="font-size: 0.8rem; color: #94a3b8; text-align: center;">
+                            <span>🔒 Your info is safe</span>
+                        </div>
+                    </div>
+                </form>
+                
+                <div style="margin-top: 1.5rem; padding-top: 1.5rem; border-top: 1px solid #e2e8f0; text-align: center;">
+                    <div style="display: flex; justify-content: center; gap: 2rem; flex-wrap: wrap;">
+                        <div>⭐ 5.0 Rating (50+ reviews)</div>
+                        <div>🏆 North Shore Specialist</div>
+                        <div>⚡ Reply within 1 hour</div>
+                    </div>
+                </div>
+                
+                <!-- Trust Badges -->
+                <div style="margin-top: 1rem; display: flex; justify-content: center; gap: 1rem; flex-wrap: wrap;">
+                    <span style="background: #f1f5f9; padding: 0.25rem 0.75rem; border-radius: 20px; font-size: 0.7rem;">✓ Licensed Agent</span>
+                    <span style="background: #f1f5f9; padding: 0.25rem 0.75rem; border-radius: 20px; font-size: 0.7rem;">✓ REINSW Member</span>
+                    <span style="background: #f1f5f9; padding: 0.25rem 0.75rem; border-radius: 20px; font-size: 0.7rem;">✓ Local Expert</span>
+                </div>
+            </div>
+        </div>
+    </div>
+</section>
+
+<style>
+    @keyframes float {
+        0%, 100% { transform: translate(0, 0) rotate(0deg); }
+        33% { transform: translate(30px, -30px) rotate(120deg); }
+        66% { transform: translate(-20px, 20px) rotate(240deg); }
+    }
+    
+    input:focus, textarea:focus, select:focus {
+        outline: none;
+        border-color: #667eea !important;
+        box-shadow: 0 0 0 3px rgba(102, 126, 234, 0.1);
+        transform: translateY(-2px);
+    }
+    
+    .property-image-container {
+        position: relative;
+        overflow: hidden;
+    }
+    
+    .hero-content {
+        max-width: 800px;
+        margin: 0 auto;
+    }
+    
+    @media (max-width: 968px) {
+        .contact-section-grid {
+            grid-template-columns: 1fr !important;
+            gap: 2rem !important;
+        }
+        
+        .contact-form-grid {
+            grid-template-columns: 1fr !important;
+        }
+        
+        section > div {
+            grid-template-columns: 1fr !important;
+            gap: 2rem !important;
+        }
+        
+        .hero h1 {
+            font-size: 2rem;
+        }
+    }
+</style>
+{% endblock %}

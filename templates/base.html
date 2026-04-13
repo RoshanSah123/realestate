@@ -1,0 +1,764 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, user-scalable=yes">
+    <meta name="description" content="Find your dream home in Sydney with EstatePro - Australia's premier real estate platform">
+    <meta name="keywords" content="real estate, properties, homes for sale, Sydney property, buy house, apartment Sydney">
+    <meta name="author" content="EstatePro">
+    <meta name="theme-color" content="#2563eb">
+    
+    <title>EstatePro Sydney - {% block title %}Find Your Dream Home{% endblock %}</title>
+    
+    <!-- Favicon -->
+    <link rel="icon" type="image/svg+xml" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'><text y='.9em' font-size='90'>🏠</text></svg>">
+    
+    <!-- Google Fonts -->
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700;800&display=swap" rel="stylesheet">
+    
+    <!-- Main Stylesheet -->
+    <link rel="stylesheet" href="{{ url_for('static', filename='css/style.css') }}">
+    
+    <style>
+        /* Reset & Base Styles */
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+        
+        body {
+            font-family: 'Inter', -apple-system, BlinkMacSystemFont, sans-serif;
+            background: linear-gradient(135deg, #f8fafc 0%, #f1f5f9 50%, #e2e8f0 100%);
+            color: #1e293b;
+            line-height: 1.5;
+            min-height: 100vh;
+            position: relative;
+        }
+        
+        body::before {
+            content: '';
+            position: fixed;
+            top: 0;
+            left: 0;
+            right: 0;
+            bottom: 0;
+            background: url('data:image/svg+xml,<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1440 320"><path fill="rgba(37,99,235,0.05)" d="M0,96L48,112C96,128,192,160,288,160C384,160,480,128,576,122.7C672,117,768,139,864,154.7C960,171,1056,181,1152,165.3C1248,149,1344,107,1392,85.3L1440,64L1440,320L1392,320C1344,320,1248,320,1152,320C1056,320,960,320,864,320C768,320,672,320,576,320C480,320,384,320,288,320C192,320,96,320,48,320L0,320Z"></path></svg>') no-repeat bottom;
+            background-size: cover;
+            pointer-events: none;
+            z-index: -1;
+        }
+        
+        /* Enhanced Navigation Styles */
+        .navbar {
+            background: linear-gradient(135deg, #ffffff 0%, #f8fafc 100%);
+            box-shadow: 0 4px 20px rgba(0, 0, 0, 0.08);
+            position: sticky;
+            top: 0;
+            z-index: 1000;
+            transition: all 0.3s ease;
+        }
+        
+        .navbar.scrolled {
+            background: rgba(255, 255, 255, 0.98);
+            backdrop-filter: blur(10px);
+            box-shadow: 0 4px 30px rgba(0, 0, 0, 0.1);
+        }
+        
+        .nav-container {
+            max-width: 1400px;
+            margin: 0 auto;
+            padding: 1rem 2rem;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+        }
+        
+        /* Animated Logo */
+        .logo {
+            display: flex;
+            align-items: center;
+            gap: 0.5rem;
+            font-size: 1.5rem;
+            font-weight: 800;
+            text-decoration: none;
+            position: relative;
+            overflow: hidden;
+        }
+        
+        .logo-icon {
+            font-size: 2rem;
+            display: inline-block;
+            animation: bounce 2s ease-in-out infinite;
+        }
+        
+        .logo-text {
+            background: linear-gradient(135deg, #2563eb, #1e40af, #3b82f6);
+            -webkit-background-clip: text;
+            background-clip: text;
+            color: transparent;
+            position: relative;
+        }
+        
+        .logo-badge {
+            background: linear-gradient(135deg, #2563eb, #1e40af);
+            color: white;
+            padding: 2px 8px;
+            border-radius: 20px;
+            font-size: 0.7rem;
+            margin-left: 8px;
+            animation: pulse 2s infinite;
+        }
+        
+        @keyframes bounce {
+            0%, 100% { transform: translateY(0); }
+            50% { transform: translateY(-5px); }
+        }
+        
+        @keyframes pulse {
+            0%, 100% { opacity: 1; transform: scale(1); }
+            50% { opacity: 0.8; transform: scale(1.05); }
+        }
+        
+        /* Animated Navigation Links */
+        .nav-links {
+            display: flex;
+            gap: 2rem;
+            align-items: center;
+        }
+        
+        .nav-links a {
+            text-decoration: none;
+            color: #334155;
+            font-weight: 600;
+            transition: all 0.3s ease;
+            position: relative;
+            padding: 0.5rem 0;
+            display: flex;
+            align-items: center;
+            gap: 0.5rem;
+        }
+        
+        .nav-links a::before {
+            content: '';
+            position: absolute;
+            bottom: 0;
+            left: 0;
+            width: 0;
+            height: 3px;
+            background: linear-gradient(90deg, #2563eb, #3b82f6, #60a5fa);
+            transition: width 0.4s ease;
+            border-radius: 2px;
+        }
+        
+        .nav-links a:hover::before,
+        .nav-links a.active::before {
+            width: 100%;
+        }
+        
+        .nav-links a:hover {
+            color: #2563eb;
+            transform: translateY(-2px);
+        }
+        
+        .nav-links a.active {
+            color: #2563eb;
+        }
+        
+        /* Special Admin/Login Button */
+        .nav-btn {
+            background: linear-gradient(135deg, #2563eb, #1e40af);
+            color: white !important;
+            padding: 0.5rem 1.2rem !important;
+            border-radius: 50px !important;
+            transition: all 0.3s ease !important;
+        }
+        
+        .nav-btn:hover {
+            transform: translateY(-2px) !important;
+            box-shadow: 0 10px 20px rgba(37, 99, 235, 0.3);
+            background: linear-gradient(135deg, #1e40af, #2563eb) !important;
+        }
+        
+        .nav-btn::before {
+            display: none !important;
+        }
+        
+        /* Mobile Menu Button */
+        .mobile-menu-btn {
+            display: none;
+            background: linear-gradient(135deg, #2563eb, #1e40af);
+            border: none;
+            width: 45px;
+            height: 45px;
+            border-radius: 12px;
+            font-size: 1.5rem;
+            cursor: pointer;
+            color: white;
+            transition: all 0.3s ease;
+        }
+        
+        .mobile-menu-btn:hover {
+            transform: scale(1.05);
+            box-shadow: 0 5px 15px rgba(37, 99, 235, 0.3);
+        }
+        
+        /* Footer Styles */
+        .footer {
+            background: linear-gradient(135deg, #0f172a, #1e293b);
+            color: #cbd5e1;
+            padding: 3rem 2rem 1rem;
+            margin-top: 4rem;
+            position: relative;
+            overflow: hidden;
+        }
+        
+        .footer::before {
+            content: '';
+            position: absolute;
+            top: 0;
+            left: 0;
+            right: 0;
+            height: 4px;
+            background: linear-gradient(90deg, #2563eb, #3b82f6, #60a5fa);
+            animation: slideGradient 3s infinite;
+        }
+        
+        @keyframes slideGradient {
+            0% { background-position: 0% 50%; }
+            50% { background-position: 100% 50%; }
+            100% { background-position: 0% 50%; }
+        }
+        
+        .footer-content {
+            max-width: 1280px;
+            margin: 0 auto;
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(250px, 1fr));
+            gap: 2rem;
+        }
+        
+        .footer-bottom {
+            text-align: center;
+            padding-top: 2rem;
+            margin-top: 2rem;
+            border-top: 1px solid #334155;
+        }
+        
+        /* Button Styles */
+        .btn {
+            display: inline-block;
+            padding: 0.75rem 1.5rem;
+            background: linear-gradient(135deg, #2563eb, #1e40af);
+            color: white;
+            text-decoration: none;
+            border-radius: 12px;
+            transition: all 0.3s ease;
+            border: none;
+            cursor: pointer;
+            font-weight: 600;
+        }
+        
+        .btn:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 10px 20px rgba(37, 99, 235, 0.3);
+        }
+        
+        /* Flash Messages */
+        .flash-message {
+            animation: slideDown 0.5s ease;
+        }
+        
+        @keyframes slideDown {
+            from {
+                opacity: 0;
+                transform: translateY(-20px);
+            }
+            to {
+                opacity: 1;
+                transform: translateY(0);
+            }
+        }
+        
+        /* Responsive */
+        @media (max-width: 768px) {
+            .mobile-menu-btn {
+                display: block;
+            }
+            
+            .nav-links {
+                display: none;
+                position: absolute;
+                top: 100%;
+                left: 0;
+                right: 0;
+                background: rgba(255, 255, 255, 0.98);
+                backdrop-filter: blur(10px);
+                flex-direction: column;
+                padding: 1rem;
+                gap: 1rem;
+                box-shadow: 0 10px 30px rgba(0,0,0,0.1);
+                animation: slideDown 0.3s ease;
+            }
+            
+            .nav-links.active {
+                display: flex;
+            }
+            
+            .nav-links a {
+                width: 100%;
+                justify-content: center;
+                padding: 0.75rem;
+            }
+            
+            .nav-btn {
+                text-align: center;
+            }
+            
+            .footer-content {
+                grid-template-columns: 1fr;
+                text-align: center;
+            }
+        }
+        
+        /* Utility Classes */
+        .skip-link {
+            position: absolute;
+            top: -40px;
+            left: 0;
+            background: #2563eb;
+            color: white;
+            padding: 8px 16px;
+            text-decoration: none;
+            z-index: 1001;
+            transition: top 0.3s ease;
+        }
+        
+        .skip-link:focus {
+            top: 0;
+        }
+        
+        .back-to-top {
+            position: fixed;
+            bottom: 30px;
+            right: 30px;
+            background: linear-gradient(135deg, #2563eb, #1e40af);
+            color: white;
+            width: 55px;
+            height: 55px;
+            border-radius: 50%;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            cursor: pointer;
+            z-index: 1000;
+            opacity: 0;
+            visibility: hidden;
+            transition: all 0.3s cubic-bezier(0.68, -0.55, 0.265, 1.55);
+            box-shadow: 0 10px 25px -5px rgba(0,0,0,0.2);
+            border: none;
+            font-size: 24px;
+        }
+        
+        .back-to-top.show {
+            opacity: 1;
+            visibility: visible;
+        }
+        
+        .back-to-top:hover {
+            transform: translateY(-5px) scale(1.1);
+            box-shadow: 0 20px 35px -5px rgba(0,0,0,0.3);
+        }
+        
+        .cookie-consent {
+            position: fixed;
+            bottom: 0;
+            left: 0;
+            right: 0;
+            background: rgba(15, 23, 42, 0.95);
+            backdrop-filter: blur(10px);
+            color: white;
+            padding: 1rem 2rem;
+            z-index: 999;
+            transform: translateY(100%);
+            transition: transform 0.5s ease;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            flex-wrap: wrap;
+            gap: 1rem;
+        }
+        
+        .cookie-consent.show {
+            transform: translateY(0);
+        }
+        
+        .offline-indicator {
+            position: fixed;
+            top: 0;
+            left: 0;
+            right: 0;
+            background: #ef4444;
+            color: white;
+            text-align: center;
+            padding: 0.5rem;
+            z-index: 1002;
+            transform: translateY(-100%);
+            transition: transform 0.3s ease;
+        }
+        
+        .offline-indicator.show {
+            transform: translateY(0);
+        }
+        
+        .global-loader {
+            position: fixed;
+            top: 0;
+            left: 0;
+            right: 0;
+            bottom: 0;
+            background: rgba(255,255,255,0.9);
+            z-index: 9999;
+            display: none;
+            align-items: center;
+            justify-content: center;
+            backdrop-filter: blur(5px);
+        }
+        
+        .global-loader.active {
+            display: flex;
+        }
+        
+        .loader-spinner {
+            width: 60px;
+            height: 60px;
+            border: 4px solid #e2e8f0;
+            border-top-color: #2563eb;
+            border-radius: 50%;
+            animation: spin 1s linear infinite;
+        }
+        
+        @keyframes spin {
+            to { transform: rotate(360deg); }
+        }
+        
+        .page-transition {
+            animation: pageFadeIn 0.5s ease-out;
+        }
+        
+        @keyframes pageFadeIn {
+            from {
+                opacity: 0;
+                transform: translateY(20px);
+            }
+            to {
+                opacity: 1;
+                transform: translateY(0);
+            }
+        }
+    </style>
+</head>
+<body>
+    <!-- Skip to content link for accessibility -->
+    <a href="#main-content" class="skip-link">Skip to main content</a>
+    
+    <!-- Global Loader -->
+    <div id="globalLoader" class="global-loader">
+        <div class="loader-spinner"></div>
+    </div>
+    
+    <!-- Offline Indicator -->
+    <div id="offlineIndicator" class="offline-indicator">
+        🔌 You are offline. Some features may be unavailable.
+    </div>
+    
+    <!-- Enhanced Navigation Bar -->
+    <nav class="navbar" id="navbar">
+        <div class="nav-container">
+            <a href="{{ url_for('home') }}" class="logo">
+                <span class="logo-icon">🏠</span>
+                <span class="logo-text">EstatePro</span>
+                <span class="logo-badge">Sydney</span>
+            </a>
+            
+            <button class="mobile-menu-btn" id="mobileMenuBtn" aria-label="Menu">
+                ☰
+            </button>
+            
+            <div class="nav-links" id="navLinks">
+                <a href="{{ url_for('home') }}" class="{% if request.endpoint == 'home' %}active{% endif %}">
+                    <span>🏠</span> Home
+                </a>
+                <a href="{{ url_for('properties_list') }}" class="{% if request.endpoint == 'properties_list' %}active{% endif %}">
+                    <span>🔍</span> Properties
+                </a>
+                {% if session.user_id %}
+                    <a href="{{ url_for('admin') }}">
+                        <span>📊</span> Dashboard
+                    </a>
+                    <a href="{{ url_for('logout') }}" class="nav-btn">
+                        <span>🚪</span> Logout
+                    </a>
+                {% else %}
+                    <a href="{{ url_for('login') }}" class="nav-btn">
+                        <span>🔐</span> Admin Login
+                    </a>
+                {% endif %}
+            </div>
+        </div>
+    </nav>
+    
+    <!-- Flash Messages -->
+    {% with messages = get_flashed_messages(with_categories=true) %}
+        {% if messages %}
+            <div id="flashMessages">
+                {% for category, message in messages %}
+                    <div class="flash-message" style="padding: 1rem; margin: 1rem 2rem; border-radius: 12px; background: {% if category == 'success' %}#10b981{% elif category == 'error' %}#ef4444{% else %}#3b82f6{% endif %}; color: white; text-align: center; display: flex; justify-content: space-between; align-items: center;">
+                        <span>
+                            {% if category == 'success' %}✅
+                            {% elif category == 'error' %}❌
+                            {% else %}ℹ️{% endif %}
+                            {{ message }}
+                        </span>
+                        <button onclick="this.parentElement.remove()" style="background: none; border: none; color: white; font-size: 1.2rem; cursor: pointer;">&times;</button>
+                    </div>
+                {% endfor %}
+            </div>
+        {% endif %}
+    {% endwith %}
+    
+    <!-- Main Content -->
+    <main id="main-content" class="page-transition">
+        {% block content %}{% endblock %}
+    </main>
+    
+    <!-- Footer -->
+    <footer class="footer">
+        <div class="footer-content">
+            <div>
+                <h3 style="font-size: 1.3rem; margin-bottom: 1rem;">
+                    🏠 EstatePro Sydney
+                </h3>
+                <p>Your trusted partner in finding the perfect home across Sydney's most desirable suburbs.</p>
+                <div style="margin-top: 1rem;">
+                    <span style="display: inline-block; margin-right: 1rem;">⭐ 4.9/5</span>
+                    <span>🏆 Award-winning agency</span>
+                </div>
+            </div>
+            
+            <div>
+                <h3 style="margin-bottom: 1rem;">Quick Links</h3>
+                <p><a href="{{ url_for('properties_list') }}" style="color: inherit; text-decoration: none;">🔍 Browse Properties</a></p>
+                <p><a href="{{ url_for('login') }}" style="color: inherit; text-decoration: none;">🔐 Admin Login</a></p>
+                <p><a href="#" onclick="showVirtualTour(); return false;" style="color: inherit; text-decoration: none;">🎥 Virtual Tours</a></p>
+                <p><a href="#" onclick="showMortgageCalculator(); return false;" style="color: inherit; text-decoration: none;">💰 Mortgage Calculator</a></p>
+            </div>
+            
+            <div>
+                <h3 style="margin-bottom: 1rem;">Contact Roshan</h3>
+                <p>📞 <strong>0451 473 514</strong></p>
+                <p>✉️ roshansah624@gmail.com</p>
+                <p>📍 86 Clarke Rd, Hornsby NSW</p>
+            </div>
+            
+            <div>
+                <h3 style="margin-bottom: 1rem;">Follow Roshan</h3>
+                <div style="display: flex; gap: 1rem;">
+                    <a href="https://instagram.com/roshan.sah3514" target="_blank" style="color: inherit; text-decoration: none; font-size: 1.5rem;">📷</a>
+                    <a href="#" style="color: inherit; text-decoration: none; font-size: 1.5rem;">🔗</a>
+                    <a href="#" style="color: inherit; text-decoration: none; font-size: 1.5rem;">💬</a>
+                </div>
+                <p style="margin-top: 1rem; font-size: 0.875rem;">
+                    <span id="currentYear"></span> EstatePro Sydney<br>
+                    All rights reserved.
+                </p>
+            </div>
+        </div>
+        <div class="footer-bottom">
+            <p>🏠 Find your dream home in Sydney | 🇦🇺 North Shore Property Specialist</p>
+        </div>
+    </footer>
+    
+    <!-- Back to Top Button -->
+    <button id="backToTop" class="back-to-top" aria-label="Back to top">
+        ↑
+    </button>
+    
+    <!-- Cookie Consent Banner -->
+    <div id="cookieConsent" class="cookie-consent">
+        <p>🍪 We use cookies to enhance your browsing experience.</p>
+        <div class="cookie-buttons">
+            <button onclick="acceptCookies()" class="btn" style="padding: 0.5rem 1rem; font-size: 0.875rem;">Accept</button>
+            <button onclick="declineCookies()" style="background: none; border: 1px solid white; color: white; padding: 0.5rem 1rem; border-radius: 8px; cursor: pointer;">Decline</button>
+        </div>
+    </div>
+    
+    <script src="{{ url_for('static', filename='js/main.js') }}"></script>
+    
+    <script>
+        // Current year for footer
+        document.getElementById('currentYear').textContent = new Date().getFullYear();
+        
+        // Navbar scroll effect
+        const navbar = document.getElementById('navbar');
+        window.addEventListener('scroll', () => {
+            if (window.scrollY > 50) {
+                navbar.classList.add('scrolled');
+            } else {
+                navbar.classList.remove('scrolled');
+            }
+        });
+        
+        // Back to top button
+        const backToTop = document.getElementById('backToTop');
+        window.addEventListener('scroll', () => {
+            if (window.scrollY > 300) {
+                backToTop.classList.add('show');
+            } else {
+                backToTop.classList.remove('show');
+            }
+        });
+        
+        backToTop.addEventListener('click', () => {
+            window.scrollTo({ top: 0, behavior: 'smooth' });
+        });
+        
+        // Mobile menu toggle
+        const mobileBtn = document.getElementById('mobileMenuBtn');
+        const navLinks = document.getElementById('navLinks');
+        
+        if (mobileBtn && navLinks) {
+            mobileBtn.addEventListener('click', () => {
+                navLinks.classList.toggle('active');
+                mobileBtn.textContent = navLinks.classList.contains('active') ? '✕' : '☰';
+            });
+        }
+        
+        // Close mobile menu when clicking outside
+        document.addEventListener('click', (e) => {
+            if (navLinks && navLinks.classList.contains('active')) {
+                if (mobileBtn && !mobileBtn.contains(e.target) && !navLinks.contains(e.target)) {
+                    navLinks.classList.remove('active');
+                    mobileBtn.textContent = '☰';
+                }
+            }
+        });
+        
+        // Cookie consent
+        function acceptCookies() {
+            localStorage.setItem('cookiesAccepted', 'true');
+            document.getElementById('cookieConsent').classList.remove('show');
+            showToast('Cookies accepted! 🍪', 'success');
+        }
+        
+        function declineCookies() {
+            localStorage.setItem('cookiesAccepted', 'false');
+            document.getElementById('cookieConsent').classList.remove('show');
+            showToast('You can change your preferences anytime', 'info');
+        }
+        
+        // Check if cookie consent was already given
+        if (!localStorage.getItem('cookiesAccepted')) {
+            setTimeout(() => {
+                document.getElementById('cookieConsent').classList.add('show');
+            }, 1000);
+        } else {
+            document.getElementById('cookieConsent').style.display = 'none';
+        }
+        
+        // Online/Offline detection
+        window.addEventListener('online', () => {
+            document.getElementById('offlineIndicator').classList.remove('show');
+            showToast('🟢 Back online!', 'success');
+        });
+        
+        window.addEventListener('offline', () => {
+            document.getElementById('offlineIndicator').classList.add('show');
+        });
+        
+        // Toast notification function
+        function showToast(message, type = 'success') {
+            const existingToast = document.querySelector('.toast-message');
+            if (existingToast) existingToast.remove();
+            
+            const toast = document.createElement('div');
+            toast.className = 'toast-message';
+            const icons = { success: '✅', error: '❌', info: 'ℹ️' };
+            const colors = {
+                success: 'linear-gradient(135deg, #10b981, #059669)',
+                error: 'linear-gradient(135deg, #ef4444, #dc2626)',
+                info: 'linear-gradient(135deg, #3b82f6, #2563eb)'
+            };
+            
+            toast.innerHTML = `${icons[type]} ${message}`;
+            toast.style.cssText = `
+                position: fixed;
+                bottom: 100px;
+                right: 30px;
+                background: ${colors[type]};
+                color: white;
+                padding: 1rem 1.5rem;
+                border-radius: 50px;
+                z-index: 10000;
+                animation: slideInRight 0.5s cubic-bezier(0.68, -0.55, 0.265, 1.55);
+                box-shadow: 0 20px 25px -5px rgba(0,0,0,0.2);
+                font-weight: 600;
+                font-size: 0.9rem;
+            `;
+            
+            document.body.appendChild(toast);
+            
+            setTimeout(() => {
+                toast.style.animation = 'slideOutRight 0.5s ease';
+                setTimeout(() => toast.remove(), 500);
+            }, 3000);
+        }
+        
+        function showVirtualTour() {
+            showToast('🎥 360° Virtual Tours coming soon!', 'info');
+        }
+        
+        function showMortgageCalculator() {
+            const price = prompt('Enter property price:', '1000000');
+            if (price) {
+                const monthlyPayment = (price * 0.055 / 12) / (1 - Math.pow(1 + 0.055 / 12, -360));
+                showToast(`💰 Estimated Monthly Payment: $${Math.round(monthlyPayment).toLocaleString()}`, 'info');
+            }
+        }
+        
+        // Add animation styles if not present
+        if (!document.querySelector('#animation-styles')) {
+            const style = document.createElement('style');
+            style.id = 'animation-styles';
+            style.textContent = `
+                @keyframes slideInRight {
+                    from {
+                        transform: translateX(100%) scale(0.8);
+                        opacity: 0;
+                    }
+                    to {
+                        transform: translateX(0) scale(1);
+                        opacity: 1;
+                    }
+                }
+                @keyframes slideOutRight {
+                    from {
+                        transform: translateX(0) scale(1);
+                        opacity: 1;
+                    }
+                    to {
+                        transform: translateX(100%) scale(0.8);
+                        opacity: 0;
+                    }
+                }
+            `;
+            document.head.appendChild(style);
+        }
+        
+        console.log('🚀 EstatePro Sydney - Enhanced Navigation Loaded!');
+        console.log('✨ Beautiful animations activated!');
+        console.log('📍 North Shore Property Specialist');
+        console.log('📞 Contact Roshan: 0451 473 514');
+    </script>
+</body>
+</html>

@@ -1,0 +1,689 @@
+{% extends "base.html" %}
+
+{% block title %}{{ property['title'] }} - EstatePro Sydney{% endblock %}
+
+{% block content %}
+<style>
+    .detail-container {
+        max-width: 1400px;
+        margin: 2rem auto;
+        padding: 0 2rem;
+    }
+    
+    /* Image Gallery Styles */
+    .gallery-container {
+        background: white;
+        border-radius: 24px;
+        overflow: hidden;
+        box-shadow: 0 20px 40px -15px rgba(0,0,0,0.1);
+        margin-bottom: 2rem;
+    }
+    
+    .main-image {
+        position: relative;
+        overflow: hidden;
+        cursor: pointer;
+    }
+    
+    .main-image img {
+        width: 100%;
+        height: 500px;
+        object-fit: cover;
+        transition: transform 0.5s cubic-bezier(0.175, 0.885, 0.32, 1.275);
+    }
+    
+    .main-image:hover img {
+        transform: scale(1.05);
+    }
+    
+    .image-overlay {
+        position: absolute;
+        bottom: 0;
+        left: 0;
+        right: 0;
+        background: linear-gradient(to top, rgba(0,0,0,0.7), transparent);
+        padding: 2rem;
+        color: white;
+        opacity: 0;
+        transition: opacity 0.3s ease;
+    }
+    
+    .main-image:hover .image-overlay {
+        opacity: 1;
+    }
+    
+    .zoom-icon {
+        position: absolute;
+        top: 1rem;
+        right: 1rem;
+        background: rgba(0,0,0,0.6);
+        border-radius: 50%;
+        width: 45px;
+        height: 45px;
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        cursor: pointer;
+        transition: all 0.3s ease;
+        backdrop-filter: blur(5px);
+    }
+    
+    .zoom-icon:hover {
+        background: var(--primary);
+        transform: scale(1.1);
+    }
+    
+    .thumbnail-grid {
+        display: grid;
+        grid-template-columns: repeat(auto-fit, minmax(100px, 1fr));
+        gap: 1rem;
+        padding: 1rem;
+        background: var(--gray-50);
+    }
+    
+    .thumbnail {
+        border-radius: 12px;
+        overflow: hidden;
+        cursor: pointer;
+        transition: all 0.3s ease;
+        opacity: 0.6;
+        border: 2px solid transparent;
+    }
+    
+    .thumbnail:hover {
+        transform: translateY(-3px);
+        opacity: 0.8;
+    }
+    
+    .thumbnail.active {
+        opacity: 1;
+        border-color: var(--primary);
+        box-shadow: 0 5px 15px rgba(37, 99, 235, 0.3);
+    }
+    
+    .thumbnail img {
+        width: 100%;
+        height: 80px;
+        object-fit: cover;
+    }
+    
+    /* Property Info Layout */
+    .property-info-grid {
+        display: grid;
+        grid-template-columns: 2fr 1fr;
+        gap: 2rem;
+        margin-top: 2rem;
+    }
+    
+    /* Specs Cards */
+    .specs-grid {
+        display: grid;
+        grid-template-columns: repeat(auto-fit, minmax(150px, 1fr));
+        gap: 1rem;
+        margin: 1.5rem 0;
+    }
+    
+    .spec-card {
+        background: linear-gradient(135deg, white, var(--gray-50));
+        padding: 1.2rem;
+        border-radius: 16px;
+        text-align: center;
+        transition: all 0.3s cubic-bezier(0.175, 0.885, 0.32, 1.275);
+        border: 1px solid var(--gray-200);
+        cursor: pointer;
+    }
+    
+    .spec-card:hover {
+        transform: translateY(-5px) scale(1.02);
+        border-color: var(--primary);
+        box-shadow: 0 10px 25px -5px rgba(37, 99, 235, 0.2);
+    }
+    
+    .spec-icon {
+        font-size: 2rem;
+        margin-bottom: 0.5rem;
+        display: inline-block;
+        animation: bounce 2s ease-in-out infinite;
+    }
+    
+    @keyframes bounce {
+        0%, 100% { transform: translateY(0); }
+        50% { transform: translateY(-5px); }
+    }
+    
+    .spec-value {
+        font-size: 1.5rem;
+        font-weight: 700;
+        color: var(--primary);
+    }
+    
+    .spec-label {
+        font-size: 0.875rem;
+        color: var(--gray-600);
+        margin-top: 0.25rem;
+    }
+    
+    /* Features List */
+    .features-list {
+        display: flex;
+        flex-wrap: wrap;
+        gap: 0.75rem;
+        margin: 1rem 0;
+    }
+    
+    .feature-tag {
+        background: linear-gradient(135deg, var(--gray-100), white);
+        padding: 0.5rem 1rem;
+        border-radius: 50px;
+        font-size: 0.875rem;
+        color: var(--gray-700);
+        border: 1px solid var(--gray-200);
+        transition: all 0.3s ease;
+        cursor: pointer;
+    }
+    
+    .feature-tag:hover {
+        background: var(--primary);
+        color: white;
+        transform: translateY(-2px);
+        border-color: var(--primary);
+    }
+    
+    /* Contact Sidebar */
+    .contact-sidebar {
+        background: white;
+        border-radius: 24px;
+        padding: 1.5rem;
+        position: sticky;
+        top: 100px;
+        box-shadow: 0 20px 40px -15px rgba(0,0,0,0.1);
+        border: 1px solid var(--gray-200);
+        transition: all 0.3s ease;
+    }
+    
+    .contact-sidebar:hover {
+        transform: translateY(-5px);
+        box-shadow: 0 25px 50px -12px rgba(0,0,0,0.15);
+    }
+    
+    .price-large {
+        font-size: 2.5rem;
+        font-weight: 800;
+        background: linear-gradient(135deg, var(--primary), var(--primary-dark));
+        -webkit-background-clip: text;
+        background-clip: text;
+        color: transparent;
+        margin: 1rem 0;
+    }
+    
+    .agent-card {
+        background: linear-gradient(135deg, var(--gray-50), white);
+        padding: 1rem;
+        border-radius: 16px;
+        margin: 1rem 0;
+        text-align: center;
+    }
+    
+    .agent-avatar {
+        width: 80px;
+        height: 80px;
+        background: linear-gradient(135deg, var(--primary), var(--primary-dark));
+        border-radius: 50%;
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        margin: 0 auto 0.5rem;
+        font-size: 2.5rem;
+        animation: pulse 2s ease-in-out infinite;
+    }
+    
+    @keyframes pulse {
+        0%, 100% { transform: scale(1); }
+        50% { transform: scale(1.05); }
+    }
+    
+    /* Form Styles */
+    .form-group {
+        margin-bottom: 1rem;
+    }
+    
+    .form-group input,
+    .form-group textarea,
+    .form-group select {
+        width: 100%;
+        padding: 0.875rem;
+        border: 2px solid var(--gray-200);
+        border-radius: 12px;
+        font-size: 0.95rem;
+        transition: all 0.3s ease;
+    }
+    
+    .form-group input:focus,
+    .form-group textarea:focus,
+    .form-group select:focus {
+        outline: none;
+        border-color: var(--primary);
+        box-shadow: 0 0 0 4px rgba(37, 99, 235, 0.1);
+        transform: translateY(-2px);
+    }
+    
+    /* Similar Properties */
+    .similar-section {
+        margin-top: 4rem;
+    }
+    
+    .similar-title {
+        font-size: 1.8rem;
+        margin-bottom: 2rem;
+        text-align: center;
+        position: relative;
+    }
+    
+    .similar-title::after {
+        content: '';
+        display: block;
+        width: 60px;
+        height: 3px;
+        background: linear-gradient(90deg, var(--primary), var(--primary-light));
+        margin: 0.5rem auto 0;
+        border-radius: 2px;
+    }
+    
+    /* Modal for image zoom */
+    .image-modal {
+        display: none;
+        position: fixed;
+        top: 0;
+        left: 0;
+        right: 0;
+        bottom: 0;
+        background: rgba(0,0,0,0.95);
+        z-index: 2000;
+        cursor: pointer;
+        animation: fadeIn 0.3s ease;
+    }
+    
+    .image-modal.active {
+        display: flex;
+        align-items: center;
+        justify-content: center;
+    }
+    
+    .modal-image {
+        max-width: 90%;
+        max-height: 90%;
+        object-fit: contain;
+        animation: zoomIn 0.3s ease;
+    }
+    
+    @keyframes zoomIn {
+        from {
+            transform: scale(0.8);
+            opacity: 0;
+        }
+        to {
+            transform: scale(1);
+            opacity: 1;
+        }
+    }
+    
+    .close-modal {
+        position: absolute;
+        top: 20px;
+        right: 40px;
+        color: white;
+        font-size: 40px;
+        cursor: pointer;
+        transition: transform 0.3s ease;
+    }
+    
+    .close-modal:hover {
+        transform: rotate(90deg);
+    }
+    
+    /* Responsive */
+    @media (max-width: 968px) {
+        .property-info-grid {
+            grid-template-columns: 1fr;
+        }
+        
+        .contact-sidebar {
+            position: static;
+        }
+        
+        .main-image img {
+            height: 300px;
+        }
+    }
+    
+    @media (max-width: 640px) {
+        .detail-container {
+            padding: 0 1rem;
+        }
+        
+        .specs-grid {
+            grid-template-columns: 1fr 1fr;
+        }
+        
+        .price-large {
+            font-size: 1.8rem;
+        }
+    }
+</style>
+
+<div class="detail-container">
+    <!-- Image Gallery -->
+    <div class="gallery-container">
+        <div class="main-image">
+            <img id="mainImage" src="{{ property['image_url'] }}" alt="{{ property['title'] }}">
+            <div class="image-overlay">
+                <p>📸 Click to zoom • Hover to enlarge</p>
+            </div>
+            <div class="zoom-icon" onclick="openImageModal()">
+                🔍
+            </div>
+        </div>
+        <div class="thumbnail-grid" id="thumbnailGrid">
+            <div class="thumbnail active" onclick="changeImage('{{ property['image_url'] }}', this)">
+                <img src="{{ property['image_url'] }}" alt="Main view">
+            </div>
+            {% if similar and similar|length > 0 %}
+                {% for prop in similar[:3] %}
+                <div class="thumbnail" onclick="changeImage('{{ prop['image_url'] }}', this)">
+                    <img src="{{ prop['image_url'] }}" alt="{{ prop['title'] }}">
+                </div>
+                {% endfor %}
+            {% endif %}
+            <div class="thumbnail" onclick="showVirtualTour()">
+                <img src="https://images.unsplash.com/photo-1581094794329-c8112a89af12?w=200" alt="Virtual tour">
+                <div style="position: absolute; top: 50%; left: 50%; transform: translate(-50%, -50%); background: rgba(0,0,0,0.7); color: white; padding: 0.25rem 0.5rem; border-radius: 20px; font-size: 0.7rem;">360° Tour</div>
+            </div>
+        </div>
+    </div>
+    
+    <!-- Property Info Grid -->
+    <div class="property-info-grid">
+        <div>
+            <h1 style="font-size: 2rem; margin-bottom: 0.5rem;">{{ property['title'] }}</h1>
+            <div style="display: flex; gap: 1rem; align-items: center; flex-wrap: wrap; margin-bottom: 1rem;">
+                <span style="background: var(--gray-100); padding: 0.25rem 0.75rem; border-radius: 20px; font-size: 0.875rem;">
+                    📍 {{ property['location'] }}
+                </span>
+                <span style="background: var(--gray-100); padding: 0.25rem 0.75rem; border-radius: 20px; font-size: 0.875rem;">
+                    🏷️ {{ property['property_type'] }}
+                </span>
+                <span style="background: #10b981; color: white; padding: 0.25rem 0.75rem; border-radius: 20px; font-size: 0.875rem;">
+                    ✓ Available
+                </span>
+            </div>
+            
+            <!-- Specs Cards -->
+            <div class="specs-grid">
+                <div class="spec-card">
+                    <div class="spec-icon">🛏️</div>
+                    <div class="spec-value">{{ property['bedrooms'] or '?' }}</div>
+                    <div class="spec-label">Bedrooms</div>
+                </div>
+                <div class="spec-card">
+                    <div class="spec-icon">🚽</div>
+                    <div class="spec-value">{{ property['bathrooms'] or '?' }}</div>
+                    <div class="spec-label">Bathrooms</div>
+                </div>
+                <div class="spec-card">
+                    <div class="spec-icon">📐</div>
+                    <div class="spec-value">{{ property['area_sqft'] or '?' }} m²</div>
+                    <div class="spec-label">Living Area</div>
+                </div>
+                <div class="spec-card">
+                    <div class="spec-icon">🏠</div>
+                    <div class="spec-value">{{ property['property_type'] }}</div>
+                    <div class="spec-label">Property Type</div>
+                </div>
+            </div>
+            
+            <!-- Description -->
+            <div style="margin: 2rem 0;">
+                <h2 style="margin-bottom: 1rem;">📝 Description</h2>
+                <p style="line-height: 1.8; color: var(--gray-700);">{{ property['description'] }}</p>
+            </div>
+            
+            <!-- Features -->
+            {% if property['features'] %}
+            <div style="margin: 2rem 0;">
+                <h2 style="margin-bottom: 1rem;">✨ Features & Amenities</h2>
+                <div class="features-list">
+                    {% for feature in property['features'].split(',') %}
+                    <span class="feature-tag">✓ {{ feature.strip() }}</span>
+                    {% endfor %}
+                </div>
+            </div>
+            {% endif %}
+            
+            <!-- Location Map -->
+            <div style="margin: 2rem 0;">
+                <h2 style="margin-bottom: 1rem;">📍 Location Map</h2>
+                <div style="background: linear-gradient(135deg, var(--gray-100), var(--gray-200)); border-radius: 16px; padding: 2rem; text-align: center;">
+                    <div style="font-size: 3rem; margin-bottom: 0.5rem;">🗺️</div>
+                    <p>{{ property['location'] }}, Sydney NSW</p>
+                    <p style="font-size: 0.875rem; color: var(--gray-600); margin-top: 0.5rem;">
+                        🚶 Close to public transport • 🛍️ Near shops • 🏫 Good schools nearby
+                    </p>
+                    <button class="btn" style="margin-top: 1rem;" onclick="showToast('Map feature coming soon!', 'info')">
+                        View on Google Maps →
+                    </button>
+                </div>
+            </div>
+        </div>
+        
+        <!-- Contact Sidebar - Updated with Roshan's Details -->
+        <div>
+            <div class="contact-sidebar">
+                <div style="text-align: center;">
+                    <div class="price-large">${{ '{:,.0f}'.format(property['price']) }}</div>
+                    <p style="color: var(--gray-600);">Estimated monthly payment: <strong>${{ '{:,.0f}'.format(property['price'] / 500) }}</strong></p>
+                    <button class="btn" style="width: 100%; margin-top: 0.5rem;" onclick="calculateMortgage()">
+                        🧮 Calculate Mortgage
+                    </button>
+                </div>
+                
+                <!-- Agent Card - Updated with Roshan Sah -->
+                <div class="agent-card">
+                    <div class="agent-avatar">
+                        👨
+                    </div>
+                    <h4>Roshan Sah</h4>
+                    <p style="font-size: 0.875rem; color: var(--gray-600);">Senior Property Consultant</p>
+                    <p style="font-size: 0.875rem; color: var(--primary); font-weight: 600;">⭐ North Shore Specialist</p>
+                    <p style="font-size: 0.875rem; margin-top: 0.5rem;">
+                        📞 <a href="tel:0451473514" style="color: var(--gray-700); text-decoration: none;">0451 473 514</a><br>
+                        ✉️ <a href="mailto:roshansah624@gmail.com" style="color: var(--gray-700); text-decoration: none;">roshansah624@gmail.com</a>
+                    </p>
+                </div>
+                
+                <h3 style="margin-bottom: 1rem;">📞 Request a Viewing</h3>
+                <form method="POST" action="{{ url_for('contact') }}" id="contactForm">
+                    <input type="hidden" name="property_id" value="{{ property['id'] }}">
+                    <div class="form-group">
+                        <input type="text" name="name" placeholder="Your Full Name" required>
+                    </div>
+                    <div class="form-group">
+                        <input type="email" name="email" placeholder="Your Email Address" required>
+                    </div>
+                    <div class="form-group">
+                        <input type="tel" name="phone" placeholder="Phone Number">
+                    </div>
+                    <div class="form-group">
+                        <select name="preferred_time" style="width: 100%; padding: 0.875rem; border: 2px solid var(--gray-200); border-radius: 12px;">
+                            <option value="">Preferred viewing time</option>
+                            <option value="morning">Morning (9am - 12pm)</option>
+                            <option value="afternoon">Afternoon (12pm - 4pm)</option>
+                            <option value="evening">Evening (4pm - 7pm)</option>
+                            <option value="weekend">Weekend</option>
+                        </select>
+                    </div>
+                    <div class="form-group">
+                        <textarea name="message" rows="3" placeholder="I'm interested in this property. Please contact me to arrange a viewing..." required></textarea>
+                    </div>
+                    <button type="submit" class="btn" style="width: 100%;">Send Request →</button>
+                </form>
+                
+                <div style="margin-top: 1rem; text-align: center; font-size: 0.8rem; color: var(--gray-500);">
+                    <p>📱 Or call Roshan directly: <strong><a href="tel:0451473514" style="color: var(--primary); text-decoration: none;">0451 473 514</a></strong></p>
+                    <p>🕒 Response within 24 hours</p>
+                    <p>⭐ 5.0 Rating (50+ reviews)</p>
+                </div>
+            </div>
+        </div>
+    </div>
+    
+    <!-- Similar Properties -->
+    {% if similar %}
+    <div class="similar-section">
+        <h2 class="similar-title">🏠 Similar Properties You Might Like</h2>
+        <div class="property-grid">
+            {% for prop in similar %}
+            <div class="property-card">
+                <div style="position: relative;">
+                    <img class="property-image" src="{{ prop['image_url'] }}" alt="{{ prop['title'] }}" loading="lazy">
+                    <span style="position: absolute; top: 1rem; right: 1rem; background: var(--primary); color: white; padding: 0.25rem 0.75rem; border-radius: 20px; font-size: 0.75rem;">Similar</span>
+                </div>
+                <div class="property-content">
+                    <h3 class="property-title">{{ prop['title'] }}</h3>
+                    <div class="property-price">${{ '{:,.0f}'.format(prop['price']) }}</div>
+                    <div class="property-location">📍 {{ prop['location'] }}</div>
+                    <a href="{{ url_for('property_detail', id=prop['id']) }}" class="btn">View Details →</a>
+                </div>
+            </div>
+            {% endfor %}
+        </div>
+    </div>
+    {% endif %}
+</div>
+
+<!-- Image Modal -->
+<div id="imageModal" class="image-modal" onclick="closeImageModal()">
+    <span class="close-modal">&times;</span>
+    <img id="modalImage" class="modal-image" src="">
+</div>
+
+<script>
+    // Image gallery functionality
+    function changeImage(imageUrl, element) {
+        const mainImage = document.getElementById('mainImage');
+        mainImage.style.opacity = '0';
+        setTimeout(() => {
+            mainImage.src = imageUrl;
+            mainImage.style.opacity = '1';
+        }, 200);
+        
+        // Update active thumbnail
+        document.querySelectorAll('.thumbnail').forEach(thumb => {
+            thumb.classList.remove('active');
+        });
+        element.classList.add('active');
+        
+        // Update modal image source
+        const modalImage = document.getElementById('modalImage');
+        if (modalImage) modalImage.src = imageUrl;
+    }
+    
+    // Image modal
+    function openImageModal() {
+        const modal = document.getElementById('imageModal');
+        const mainImage = document.getElementById('mainImage');
+        const modalImage = document.getElementById('modalImage');
+        modalImage.src = mainImage.src;
+        modal.classList.add('active');
+        document.body.style.overflow = 'hidden';
+    }
+    
+    function closeImageModal() {
+        const modal = document.getElementById('imageModal');
+        modal.classList.remove('active');
+        document.body.style.overflow = 'auto';
+    }
+    
+    // Virtual tour placeholder
+    function showVirtualTour() {
+        showToast('360° Virtual Tour coming soon! 🎥', 'info');
+    }
+    
+    // Mortgage calculator
+    function calculateMortgage() {
+        const price = {{ property['price'] }};
+        const downPayment = price * 0.2;
+        const loanAmount = price - downPayment;
+        const interestRate = 5.5;
+        const loanTerm = 30;
+        const monthlyPayment = (loanAmount * (interestRate / 100 / 12) * Math.pow(1 + (interestRate / 100 / 12), loanTerm * 12)) / (Math.pow(1 + (interestRate / 100 / 12), loanTerm * 12) - 1);
+        
+        showToast(`
+            💰 Estimated Mortgage:
+            Down Payment: $${downPayment.toLocaleString()}
+            Monthly Payment: $${Math.round(monthlyPayment).toLocaleString()}
+        `, 'info');
+    }
+    
+    // Toast notification
+    function showToast(message, type = 'success') {
+        const existingToast = document.querySelector('.toast');
+        if (existingToast) existingToast.remove();
+        
+        const toast = document.createElement('div');
+        const icons = { success: '✅', error: '❌', info: 'ℹ️' };
+        const colors = {
+            success: 'linear-gradient(135deg, #10b981, #059669)',
+            error: 'linear-gradient(135deg, #ef4444, #dc2626)',
+            info: 'linear-gradient(135deg, #3b82f6, #2563eb)'
+        };
+        
+        toast.innerHTML = `${icons[type]} ${message}`;
+        toast.style.cssText = `
+            position: fixed;
+            bottom: 30px;
+            right: 30px;
+            background: ${colors[type]};
+            color: white;
+            padding: 1rem 1.5rem;
+            border-radius: 16px;
+            z-index: 10000;
+            animation: slideInRight 0.5s cubic-bezier(0.68, -0.55, 0.265, 1.55);
+            box-shadow: 0 20px 25px -5px rgba(0,0,0,0.2);
+            font-weight: 600;
+            max-width: 350px;
+            font-size: 0.9rem;
+            white-space: pre-line;
+        `;
+        
+        document.body.appendChild(toast);
+        
+        setTimeout(() => {
+            toast.style.animation = 'slideOutRight 0.5s ease';
+            setTimeout(() => toast.remove(), 500);
+        }, 5000);
+    }
+    
+    // Form validation
+    const contactForm = document.getElementById('contactForm');
+    if (contactForm) {
+        contactForm.addEventListener('submit', function(e) {
+            const name = this.querySelector('input[name="name"]').value.trim();
+            const email = this.querySelector('input[name="email"]').value.trim();
+            const message = this.querySelector('textarea[name="message"]').value.trim();
+            
+            if (!name || !email || !message) {
+                e.preventDefault();
+                showToast('Please fill in all required fields', 'error');
+            } else if (!email.includes('@')) {
+                e.preventDefault();
+                showToast('Please enter a valid email address', 'error');
+            } else {
+                showToast('Sending your request to Roshan...', 'info');
+            }
+        });
+    }
+    
+    console.log('✨ Property detail page loaded with Roshan\'s details');
+    console.log('📞 Contact Roshan: 0451 473 514');
+</script>
+{% endblock %}

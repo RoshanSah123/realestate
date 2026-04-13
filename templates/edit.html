@@ -1,0 +1,225 @@
+{% extends "base.html" %}
+
+{% block title %}Edit Property - EstatePro Admin{% endblock %}
+
+{% block content %}
+<style>
+    .edit-container {
+        max-width: 800px;
+        margin: 2rem auto;
+        padding: 2rem;
+        background: white;
+        border-radius: 20px;
+        box-shadow: 0 20px 40px -15px rgba(0,0,0,0.1);
+    }
+    
+    .edit-header {
+        margin-bottom: 2rem;
+        text-align: center;
+    }
+    
+    .edit-header h1 {
+        font-size: 2rem;
+        background: linear-gradient(135deg, var(--primary), var(--primary-dark));
+        -webkit-background-clip: text;
+        background-clip: text;
+        color: transparent;
+        margin-bottom: 0.5rem;
+    }
+    
+    .form-group {
+        margin-bottom: 1.5rem;
+    }
+    
+    .form-group label {
+        display: block;
+        margin-bottom: 0.5rem;
+        font-weight: 600;
+        color: var(--gray-700);
+    }
+    
+    .form-group input,
+    .form-group textarea,
+    .form-group select {
+        width: 100%;
+        padding: 0.75rem 1rem;
+        border: 2px solid var(--gray-200);
+        border-radius: 12px;
+        font-size: 1rem;
+        transition: all 0.3s ease;
+    }
+    
+    .form-group input:focus,
+    .form-group textarea:focus,
+    .form-group select:focus {
+        outline: none;
+        border-color: var(--primary);
+        box-shadow: 0 0 0 3px rgba(37, 99, 235, 0.1);
+        transform: translateY(-2px);
+    }
+    
+    .form-row {
+        display: grid;
+        grid-template-columns: 1fr 1fr;
+        gap: 1rem;
+    }
+    
+    .image-preview {
+        margin-top: 1rem;
+        padding: 1rem;
+        background: var(--gray-50);
+        border-radius: 12px;
+        text-align: center;
+    }
+    
+    .image-preview img {
+        max-width: 200px;
+        border-radius: 12px;
+        box-shadow: 0 4px 6px -1px rgba(0,0,0,0.1);
+    }
+    
+    .button-group {
+        display: flex;
+        gap: 1rem;
+        margin-top: 2rem;
+    }
+    
+    .btn-secondary {
+        background: var(--gray-500);
+    }
+    
+    .btn-secondary:hover {
+        background: var(--gray-600);
+    }
+    
+    @media (max-width: 640px) {
+        .edit-container {
+            padding: 1.5rem;
+            margin: 1rem;
+        }
+        
+        .form-row {
+            grid-template-columns: 1fr;
+        }
+        
+        .button-group {
+            flex-direction: column;
+        }
+    }
+</style>
+
+<div class="edit-container">
+    <div class="edit-header">
+        <h1>✏️ Edit Property</h1>
+        <p>Update property details, price, images, and more</p>
+    </div>
+    
+    <form method="POST" action="{{ url_for('edit_property', id=property['id']) }}" id="editForm">
+        <div class="form-group">
+            <label>🏠 Property Title *</label>
+            <input type="text" name="title" value="{{ property['title'] }}" required>
+        </div>
+        
+        <div class="form-row">
+            <div class="form-group">
+                <label>💰 Price (AUD) *</label>
+                <input type="number" name="price" value="{{ property['price'] }}" required>
+            </div>
+            
+            <div class="form-group">
+                <label>📍 Location *</label>
+                <input type="text" name="location" value="{{ property['location'] }}" required>
+            </div>
+        </div>
+        
+        <div class="form-row">
+            <div class="form-group">
+                <label>🛏️ Bedrooms</label>
+                <input type="number" name="bedrooms" value="{{ property['bedrooms'] or '' }}">
+            </div>
+            
+            <div class="form-group">
+                <label>🚽 Bathrooms</label>
+                <input type="number" name="bathrooms" value="{{ property['bathrooms'] or '' }}">
+            </div>
+        </div>
+        
+        <div class="form-row">
+            <div class="form-group">
+                <label>📐 Area (sq meters)</label>
+                <input type="number" name="area_sqft" value="{{ property['area_sqft'] or '' }}">
+            </div>
+            
+            <div class="form-group">
+                <label>🏷️ Property Type</label>
+                <select name="property_type">
+                    <option value="House" {% if property['property_type'] == 'House' %}selected{% endif %}>House</option>
+                    <option value="Apartment" {% if property['property_type'] == 'Apartment' %}selected{% endif %}>Apartment</option>
+                    <option value="Villa" {% if property['property_type'] == 'Villa' %}selected{% endif %}>Villa</option>
+                    <option value="Cabin" {% if property['property_type'] == 'Cabin' %}selected{% endif %}>Cabin</option>
+                    <option value="Townhouse" {% if property['property_type'] == 'Townhouse' %}selected{% endif %}>Townhouse</option>
+                </select>
+            </div>
+        </div>
+        
+        <div class="form-group">
+            <label>🖼️ Image URL</label>
+            <input type="url" name="image_url" id="imageUrl" value="{{ property['image_url'] }}" placeholder="https://example.com/image.jpg">
+            <div class="image-preview" id="imagePreview">
+                <img src="{{ property['image_url'] }}" alt="Current image" style="max-width: 200px;">
+                <p style="margin-top: 0.5rem; font-size: 0.875rem; color: var(--gray-500);">Current image preview</p>
+            </div>
+        </div>
+        
+        <div class="form-group">
+            <label>📝 Description</label>
+            <textarea name="description" rows="4">{{ property['description'] }}</textarea>
+        </div>
+        
+        <div class="form-group">
+            <label>✨ Features & Amenities</label>
+            <input type="text" name="features" value="{{ property['features'] or '' }}" placeholder="Pool, Gym, Parking, etc. (comma separated)">
+            <small style="color: var(--gray-500);">Separate features with commas</small>
+        </div>
+        
+        <div class="button-group">
+            <button type="submit" class="btn">💾 Save Changes</button>
+            <a href="{{ url_for('admin') }}" class="btn btn-secondary">❌ Cancel</a>
+            <a href="{{ url_for('property_detail', id=property['id']) }}" class="btn" style="background: var(--gray-500);" target="_blank">👁️ Preview</a>
+        </div>
+    </form>
+</div>
+
+<script>
+    // Image preview on URL change
+    const imageUrlInput = document.getElementById('imageUrl');
+    const imagePreview = document.getElementById('imagePreview');
+    
+    if (imageUrlInput) {
+        imageUrlInput.addEventListener('input', function() {
+            const url = this.value;
+            if (url) {
+                imagePreview.innerHTML = `<img src="${url}" alt="Preview" style="max-width: 200px; border-radius: 12px;">
+                                          <p style="margin-top: 0.5rem; font-size: 0.875rem; color: var(--gray-500);">New image preview</p>`;
+            }
+        });
+    }
+    
+    // Form validation
+    const editForm = document.getElementById('editForm');
+    if (editForm) {
+        editForm.addEventListener('submit', function(e) {
+            const title = this.querySelector('input[name="title"]').value.trim();
+            const price = this.querySelector('input[name="price"]').value.trim();
+            const location = this.querySelector('input[name="location"]').value.trim();
+            
+            if (!title || !price || !location) {
+                e.preventDefault();
+                alert('Please fill in all required fields (Title, Price, Location)');
+            }
+        });
+    }
+    
+    console.log('✏️ Edit property page loaded');
+</script>
+{% endblock %}

@@ -1,0 +1,486 @@
+{% extends "base.html" %}
+
+{% block title %}Admin Dashboard - EstatePro Sydney{% endblock %}
+
+{% block content %}
+<style>
+    .admin-wrapper {
+        max-width: 1400px;
+        margin: 2rem auto;
+        padding: 0 2rem;
+    }
+    
+    .admin-header {
+        display: flex;
+        justify-content: space-between;
+        align-items: center;
+        margin-bottom: 2rem;
+        flex-wrap: wrap;
+        gap: 1rem;
+    }
+    
+    .admin-header h1 {
+        font-size: 2rem;
+        background: linear-gradient(135deg, var(--primary), var(--primary-dark));
+        -webkit-background-clip: text;
+        background-clip: text;
+        color: transparent;
+    }
+    
+    .stats-grid {
+        display: grid;
+        grid-template-columns: repeat(auto-fit, minmax(250px, 1fr));
+        gap: 1.5rem;
+        margin-bottom: 2rem;
+    }
+    
+    .stat-card {
+        background: white;
+        padding: 1.5rem;
+        border-radius: 20px;
+        text-align: center;
+        box-shadow: 0 4px 6px -1px rgba(0,0,0,0.1);
+        transition: all 0.3s ease;
+    }
+    
+    .stat-card:hover {
+        transform: translateY(-5px);
+        box-shadow: 0 20px 25px -5px rgba(0,0,0,0.1);
+    }
+    
+    .stat-number {
+        font-size: 2.5rem;
+        font-weight: 800;
+        background: linear-gradient(135deg, var(--primary), var(--primary-dark));
+        -webkit-background-clip: text;
+        background-clip: text;
+        color: transparent;
+    }
+    
+    .stat-label {
+        color: var(--gray-600);
+        margin-top: 0.5rem;
+        font-weight: 500;
+    }
+    
+    .card {
+        background: white;
+        border-radius: 20px;
+        padding: 1.5rem;
+        margin-bottom: 2rem;
+        box-shadow: 0 4px 6px -1px rgba(0,0,0,0.1);
+    }
+    
+    .card h2 {
+        margin-bottom: 1.5rem;
+        color: var(--gray-800);
+        font-size: 1.5rem;
+    }
+    
+    .form-grid {
+        display: grid;
+        grid-template-columns: repeat(auto-fit, minmax(250px, 1fr));
+        gap: 1rem;
+    }
+    
+    .form-group input,
+    .form-group textarea,
+    .form-group select {
+        width: 100%;
+        padding: 0.75rem;
+        border: 2px solid var(--gray-200);
+        border-radius: 12px;
+        font-size: 0.9rem;
+        transition: all 0.3s ease;
+    }
+    
+    .form-group input:focus,
+    .form-group textarea:focus,
+    .form-group select:focus {
+        outline: none;
+        border-color: var(--primary);
+        box-shadow: 0 0 0 3px rgba(37, 99, 235, 0.1);
+    }
+    
+    .full-width {
+        grid-column: 1 / -1;
+    }
+    
+    .table-responsive {
+        overflow-x: auto;
+    }
+    
+    .data-table {
+        width: 100%;
+        border-collapse: collapse;
+    }
+    
+    .data-table th,
+    .data-table td {
+        padding: 1rem;
+        text-align: left;
+        border-bottom: 1px solid var(--gray-200);
+    }
+    
+    .data-table th {
+        background: var(--gray-50);
+        font-weight: 600;
+        color: var(--gray-700);
+    }
+    
+    .data-table tr:hover {
+        background: var(--gray-50);
+    }
+    
+    .btn-small {
+        display: inline-block;
+        padding: 0.35rem 0.75rem;
+        border-radius: 8px;
+        font-size: 0.75rem;
+        font-weight: 500;
+        text-decoration: none;
+        transition: all 0.3s ease;
+        margin-right: 0.5rem;
+    }
+    
+    .btn-edit {
+        background: #3b82f6;
+        color: white;
+    }
+    
+    .btn-edit:hover {
+        background: #2563eb;
+        transform: translateY(-2px);
+    }
+    
+    .btn-delete {
+        background: #ef4444;
+        color: white;
+    }
+    
+    .btn-delete:hover {
+        background: #dc2626;
+        transform: translateY(-2px);
+    }
+    
+    .btn-view {
+        background: #10b981;
+        color: white;
+    }
+    
+    .btn-view:hover {
+        background: #059669;
+        transform: translateY(-2px);
+    }
+    
+    .badge {
+        display: inline-block;
+        padding: 0.25rem 0.5rem;
+        border-radius: 20px;
+        font-size: 0.7rem;
+        font-weight: 600;
+    }
+    
+    .badge-success {
+        background: #d1fae5;
+        color: #065f46;
+    }
+    
+    .tabs {
+        display: flex;
+        gap: 0.5rem;
+        margin-bottom: 1.5rem;
+        border-bottom: 2px solid var(--gray-200);
+        flex-wrap: wrap;
+    }
+    
+    .tab-btn {
+        padding: 0.75rem 1.5rem;
+        background: none;
+        border: none;
+        cursor: pointer;
+        font-size: 1rem;
+        font-weight: 500;
+        color: var(--gray-600);
+        transition: all 0.3s ease;
+        position: relative;
+    }
+    
+    .tab-btn:hover {
+        color: var(--primary);
+    }
+    
+    .tab-btn.active {
+        color: var(--primary);
+    }
+    
+    .tab-btn.active::after {
+        content: '';
+        position: absolute;
+        bottom: -2px;
+        left: 0;
+        right: 0;
+        height: 2px;
+        background: var(--primary);
+    }
+    
+    .tab-content {
+        display: none;
+        animation: fadeIn 0.5s ease;
+    }
+    
+    .tab-content.active {
+        display: block;
+    }
+    
+    @keyframes fadeIn {
+        from {
+            opacity: 0;
+            transform: translateY(10px);
+        }
+        to {
+            opacity: 1;
+            transform: translateY(0);
+        }
+    }
+    
+    @media (max-width: 768px) {
+        .admin-wrapper {
+            padding: 0 1rem;
+        }
+        
+        .stats-grid {
+            grid-template-columns: 1fr;
+        }
+        
+        .admin-header {
+            flex-direction: column;
+            text-align: center;
+        }
+        
+        .data-table th,
+        .data-table td {
+            padding: 0.75rem;
+            font-size: 0.875rem;
+        }
+        
+        .btn-small {
+            margin-bottom: 0.25rem;
+            display: inline-block;
+        }
+    }
+</style>
+
+<div class="admin-wrapper">
+    <div class="admin-header">
+        <h1>🏠 Admin Dashboard - Sydney</h1>
+        <a href="{{ url_for('home') }}" class="btn">🌐 View Website →</a>
+    </div>
+    
+    <!-- Stats Cards -->
+    <div class="stats-grid">
+        <div class="stat-card">
+            <div class="stat-number">{{ total }}</div>
+            <div class="stat-label">Total Properties</div>
+            <small style="color: var(--gray-500);">Across Sydney suburbs</small>
+        </div>
+        <div class="stat-card">
+            <div class="stat-number">${{ '{:,.0f}'.format(avg_price) }}</div>
+            <div class="stat-label">Average Price</div>
+            <small style="color: var(--gray-500);">Sydney market average</small>
+        </div>
+        <div class="stat-card">
+            <div class="stat-number">{{ total_messages }}</div>
+            <div class="stat-label">Contact Messages</div>
+            <small style="color: var(--gray-500);">Unread inquiries</small>
+        </div>
+    </div>
+    
+    <!-- Tabs -->
+    <div class="tabs">
+        <button class="tab-btn active" onclick="showTab('properties')">📋 Properties</button>
+        <button class="tab-btn" onclick="showTab('add')">➕ Add Property</button>
+        <button class="tab-btn" onclick="showTab('messages')">💬 Messages ({{ total_messages }})</button>
+    </div>
+    
+    <!-- Properties Tab -->
+    <div id="properties-tab" class="tab-content active">
+        <div class="card">
+            <h2>📋 Manage Properties</h2>
+            <div class="table-responsive">
+                <table class="data-table">
+                    <thead>
+                        <tr>
+                            <th>ID</th>
+                            <th>Title</th>
+                            <th>Price</th>
+                            <th>Location</th>
+                            <th>Type</th>
+                            <th>Beds</th>
+                            <th>Baths</th>
+                            <th>Actions</th>
+                        </tr>
+                    </thead>
+                    <tbody>
+                        {% for property in properties %}
+                        <tr>
+                            <td>{{ property['id'] }}</td>
+                            <td>
+                                <strong>{{ property['title'] }}</strong>
+                                <br>
+                                <small style="color: var(--gray-500);">{{ property['property_type'] }}</small>
+                            </td>
+                            <td style="color: var(--primary); font-weight: 600;">${{ '{:,.0f}'.format(property['price']) }}</td>
+                            <td>📍 {{ property['location'] }}</td>
+                            <td><span class="badge badge-success">{{ property['property_type'] }}</span></td>
+                            <td>{{ property['bedrooms'] or '-' }}</td>
+                            <td>{{ property['bathrooms'] or '-' }}</td>
+                            <td>
+                                <a href="{{ url_for('edit_property', id=property['id']) }}" class="btn-small btn-edit">✏️ Edit</a>
+                                <a href="{{ url_for('delete_property', id=property['id']) }}" class="btn-small btn-delete" onclick="return confirm('Delete this property?')">🗑️ Delete</a>
+                                <a href="{{ url_for('property_detail', id=property['id']) }}" class="btn-small btn-view" target="_blank">👁️ View</a>
+                            </td>
+                        </tr>
+                        {% endfor %}
+                    </tbody>
+                </table>
+            </div>
+        </div>
+    </div>
+    
+    <!-- Add Property Tab -->
+    <div id="add-tab" class="tab-content">
+        <div class="card">
+            <h2>➕ Add New Sydney Property</h2>
+            <form method="POST" action="{{ url_for('add_property') }}" id="addPropertyForm">
+                <div class="form-grid">
+                    <div class="form-group">
+                        <input type="text" name="title" placeholder="Property Title" required>
+                    </div>
+                    <div class="form-group">
+                        <input type="number" name="price" placeholder="Price (AUD)" required>
+                    </div>
+                    <div class="form-group">
+                        <input type="text" name="location" placeholder="Location (e.g., Bondi Beach, NSW)" required>
+                    </div>
+                    <div class="form-group">
+                        <input type="number" name="bedrooms" placeholder="Bedrooms">
+                    </div>
+                    <div class="form-group">
+                        <input type="number" name="bathrooms" placeholder="Bathrooms">
+                    </div>
+                    <div class="form-group">
+                        <input type="number" name="area_sqft" placeholder="Area (sq meters)">
+                    </div>
+                    <div class="form-group">
+                        <select name="property_type">
+                            <option value="House">🏠 House</option>
+                            <option value="Apartment">🏢 Apartment</option>
+                            <option value="Villa">🏖️ Villa</option>
+                            <option value="Cabin">🏔️ Cabin</option>
+                            <option value="Townhouse">🏘️ Townhouse</option>
+                        </select>
+                    </div>
+                    <div class="form-group">
+                        <input type="url" name="image_url" placeholder="Image URL" value="https://images.unsplash.com/photo-1560448204-e02f11c3d0e2?w=800">
+                    </div>
+                    <div class="form-group full-width">
+                        <textarea name="description" placeholder="Property Description" rows="3"></textarea>
+                    </div>
+                    <div class="form-group full-width">
+                        <input type="text" name="features" placeholder="Features (comma separated) e.g., Pool, Gym, Parking">
+                    </div>
+                    <div class="form-group full-width">
+                        <button type="submit" class="btn">+ Add Property</button>
+                    </div>
+                </div>
+            </form>
+        </div>
+    </div>
+    
+    <!-- Messages Tab -->
+    <div id="messages-tab" class="tab-content">
+        <div class="card">
+            <h2>💬 Contact Messages</h2>
+            <div class="table-responsive">
+                <table class="data-table">
+                    <thead>
+                        <tr>
+                            <th>Date</th>
+                            <th>Name</th>
+                            <th>Email</th>
+                            <th>Phone</th>
+                            <th>Property ID</th>
+                            <th>Message</th>
+                            <th>Actions</th>
+                        </tr>
+                    </thead>
+                    <tbody>
+                        {% for msg in messages %}
+                        <tr>
+                            <td style="white-space: nowrap;">{{ msg['created_at'][:10] }}</td>
+                            <td><strong>{{ msg['name'] }}</strong></td>
+                            <td>{{ msg['email'] }}</td>
+                            <td>{{ msg['phone'] or '-' }}</td>
+                            <td>
+                                {% if msg['property_id'] %}
+                                    <a href="{{ url_for('property_detail', id=msg['property_id']) }}">#{{ msg['property_id'] }}</a>
+                                {% else %}
+                                    -
+                                {% endif %}
+                            </td>
+                            <td style="max-width: 300px; white-space: normal;">{{ msg['message'][:80] }}{% if msg['message']|length > 80 %}...{% endif %}</td>
+                            <td>
+                                <a href="{{ url_for('delete_message', id=msg['id']) }}" class="btn-small btn-delete" onclick="return confirm('Delete this message?')">🗑️ Delete</a>
+                            </td>
+                        </tr>
+                        {% else %}
+                        <tr>
+                            <td colspan="7" style="text-align: center;">No messages yet</td>
+                        </tr>
+                        {% endfor %}
+                    </tbody>
+                </table>
+            </div>
+        </div>
+    </div>
+</div>
+
+<script>
+    function showTab(tabName) {
+        // Hide all tabs
+        document.querySelectorAll('.tab-content').forEach(tab => {
+            tab.classList.remove('active');
+        });
+        
+        // Remove active class from all buttons
+        document.querySelectorAll('.tab-btn').forEach(btn => {
+            btn.classList.remove('active');
+        });
+        
+        // Show selected tab
+        document.getElementById(`${tabName}-tab`).classList.add('active');
+        
+        // Add active class to clicked button
+        event.target.classList.add('active');
+    }
+    
+    // Form validation for add property
+    const addForm = document.getElementById('addPropertyForm');
+    if (addForm) {
+        addForm.addEventListener('submit', function(e) {
+            const title = this.querySelector('input[name="title"]').value.trim();
+            const price = this.querySelector('input[name="price"]').value.trim();
+            const location = this.querySelector('input[name="location"]').value.trim();
+            
+            if (!title || !price || !location) {
+                e.preventDefault();
+                alert('Please fill in Title, Price, and Location fields');
+            }
+        });
+    }
+    
+    console.log('📊 Admin dashboard loaded with Edit functionality');
+    console.log('✏️ You can now edit properties using the Edit buttons');
+</script>
+{% endblock %}
